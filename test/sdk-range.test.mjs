@@ -1,11 +1,17 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { SDK_VERSION, loadPlugin } from '../src/loader.mjs';
+import { loadPlugin, SDK_VERSION } from '../src/loader.mjs';
 import { baseManifest, createFixture, makePluginDir } from '../src/testkit.mjs';
 
 const [major, minor, patch] = SDK_VERSION.split('.').map(Number);
 const accepted = [`^${major}.${minor}.0`, `~${major}.${minor}.0`, `>=${major}.${minor}.0`, SDK_VERSION];
-const refusedRanges = [`^${major}.${minor + 1}.0`, `^${major + 1}.0.0`, `>=${major}.${minor + 1}.0`, `${major}.${minor}.${patch + 1}`, `~${major}.${minor}.${patch + 1}`];
+const refusedRanges = [
+  `^${major}.${minor + 1}.0`,
+  `^${major + 1}.0.0`,
+  `>=${major}.${minor + 1}.0`,
+  `${major}.${minor}.${patch + 1}`,
+  `~${major}.${minor}.${patch + 1}`,
+];
 
 const load = (range, files = {}, extra = {}) =>
   loadPlugin({ dir: makePluginDir({ manifest: baseManifest({ sdk: range, ...extra }), files }), ...createFixture() });
@@ -28,7 +34,11 @@ for (const range of refusedRanges) {
 
 test('a refused plugin never has its code imported', async () => {
   globalThis.__rangeImported = false;
-  const loaded = await load(`^${major + 1}.0.0`, { 'index.mjs': 'globalThis.__rangeImported = true; export default { async activate() {} };' }, { entry: 'index.mjs' });
+  const loaded = await load(
+    `^${major + 1}.0.0`,
+    { 'index.mjs': 'globalThis.__rangeImported = true; export default { async activate() {} };' },
+    { entry: 'index.mjs' },
+  );
   assert.equal(loaded.state, 'refused');
   assert.equal(globalThis.__rangeImported, false);
 });

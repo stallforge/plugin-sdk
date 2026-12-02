@@ -7,7 +7,10 @@ import { fileURLToPath } from 'node:url';
 import { SDK_SURFACE } from '../src/surface.mjs';
 
 export const sdkEntries = () =>
-  SDK_SURFACE.map((item) => ({ ...item, signature_hash: crypto.createHash('sha256').update(item.signature).digest('hex') }));
+  SDK_SURFACE.map((item) => ({
+    ...item,
+    signature_hash: crypto.createHash('sha256').update(item.signature).digest('hex'),
+  }));
 
 export function surfacePath() {
   return fileURLToPath(import.meta.resolve('#contracts/public-surface.json'));
@@ -19,14 +22,18 @@ export function mergeSdkEntries(surface) {
 }
 
 export function sdkDifferences(surface) {
-  const listed = new Map(surface.entries.filter((entry) => entry.id.startsWith('sdk:')).map((entry) => [entry.id, entry]));
+  const listed = new Map(
+    surface.entries.filter((entry) => entry.id.startsWith('sdk:')).map((entry) => [entry.id, entry]),
+  );
   const problems = [];
   for (const item of sdkEntries()) {
     const found = listed.get(item.id);
     if (!found) problems.push(`${item.id}: not listed`);
-    else if (found.signature_hash !== item.signature_hash || found.stability !== item.stability) problems.push(`${item.id}: differs`);
+    else if (found.signature_hash !== item.signature_hash || found.stability !== item.stability)
+      problems.push(`${item.id}: differs`);
   }
-  for (const id of listed.keys()) if (!sdkEntries().some((item) => item.id === id)) problems.push(`${id}: listed but not in the SDK`);
+  for (const id of listed.keys())
+    if (!sdkEntries().some((item) => item.id === id)) problems.push(`${id}: listed but not in the SDK`);
   return problems;
 }
 

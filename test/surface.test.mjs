@@ -28,13 +28,25 @@ test('every facade method has a stable entry and no entry names a method that do
 });
 
 test('every export of the package has an entry and no entry names an export that does not exist', () => {
-  const exports = SDK_SURFACE.filter((item) => item.kind === 'export').map((item) => item.id.slice('sdk:export.'.length));
+  const exports = SDK_SURFACE.filter((item) => item.kind === 'export').map((item) =>
+    item.id.slice('sdk:export.'.length),
+  );
   assert.deepEqual(exports.sort(), Object.keys(index).sort());
 });
 
 test('the module contract entries cover activate, dispose, handlers, context, plain data, plain error and webhook', () => {
-  const ids = SDK_SURFACE.filter((item) => item.kind === 'module').map((item) => item.id).sort();
-  assert.deepEqual(ids, ['sdk:plugin.activate', 'sdk:plugin.context', 'sdk:plugin.dispose', 'sdk:plugin.handlers', 'sdk:rules.plain-data', 'sdk:rules.plain-error', 'sdk:rules.webhook']);
+  const ids = SDK_SURFACE.filter((item) => item.kind === 'module')
+    .map((item) => item.id)
+    .sort();
+  assert.deepEqual(ids, [
+    'sdk:plugin.activate',
+    'sdk:plugin.context',
+    'sdk:plugin.dispose',
+    'sdk:plugin.handlers',
+    'sdk:rules.plain-data',
+    'sdk:rules.plain-error',
+    'sdk:rules.webhook',
+  ]);
 });
 
 test('the contracts list holds exactly these entries with these hashes', () => {
