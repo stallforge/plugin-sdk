@@ -31,7 +31,9 @@
     "typecheck": "tsc -p tsconfig.json",
     "brand:check": "node ../contracts/tools/brand-check.mjs --root .",
     "plan-ids:check": "node ../contracts/tools/no-plan-ids.mjs --root .",
-    "prepare": "husky"
+    "prepare": "husky",
+    "surface:check": "node tools/surface-sync.mjs --check",
+    "surface:write": "node tools/surface-sync.mjs --write"
   },
   "dependencies": {
     "@stallforge/contracts": "file:../contracts"
