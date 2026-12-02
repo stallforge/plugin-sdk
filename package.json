@@ -54,7 +54,7 @@
     "slot-suites:write": "node tools/gen-slot-suites.mjs"
   },
   "dependencies": {
-    "@stallforge/contracts": "0.2.0"
+    "@stallforge/contracts": "file:../contracts"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.9",
