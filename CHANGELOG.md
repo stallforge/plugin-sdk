@@ -4,9 +4,26 @@ Versions follow semantic versioning. Before 1.0 a minor version may break an int
 
 ## Unreleased
 
+## 0.3.0
+
+The adjust operation, the numbers area, suite input defaults and the database-driver scan profile.
+
+### Added
+
+- `sdk.data.adjust` (capability `data:own`): a guarded atomic change of one row, also usable inside `sdk.data.batch`.
+- `sdk.numbers.allocate` and `sdk.numbers.void` (capability `numbers:use`), and `createHost({ numberSeries })` on the fake host.
+- `scan(source, { profile: 'database-driver' })` and `loadPlugin({ scanProfile })`: an opt-in profile that additionally allows the built-ins in `DRIVER_NODE_BUILTINS` and `process.env`. Exports `SCAN_PROFILES` and `DRIVER_NODE_BUILTINS`. Everything else stays refused.
+- `runPluginCases` and `runSlotSuite` accept `inputDefaults`, merged under each case input after the shape check.
+
 ### Changed
 
+- The `database` reference plugin answers the whole 0.3.0 shape and asks for sdk `^0.3.0`; every fixture asks for `^0.3.0`.
+- The contracts package is linked as `file:../contracts` until the owner publishes it.
 - Route call-shape conformance: POST carries the body; GET without a body remains, because real HTTP stacks do not deliver a body on GET.
+
+### Migration notes
+
+Plugins must raise their sdk range to `^0.3.0`. A database provider must export the ten handlers of the 0.3.0 database shape. Hosts that enumerate `METHODS` gain `data.adjust`, `numbers.allocate` and `numbers.void`. The default scan is unchanged; a host applies the `database-driver` profile only to a bundle it has pinned by hash.
 
 ## 0.2.0
 
