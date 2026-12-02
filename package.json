@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "description": "SDK v0 for plugins, with a fake host and an always-serialize loopback transport",
   "license": "Apache-2.0",
-  "private": true,
+  "private": false,
   "type": "module",
   "engines": {
     "node": ">=24.15.0"
@@ -31,7 +31,9 @@
     "typecheck": "tsc -p tsconfig.json",
     "brand:check": "node ../contracts/tools/brand-check.mjs --root .",
     "plan-ids:check": "node ../contracts/tools/no-plan-ids.mjs --root .",
-    "prepare": "husky"
+    "prepare": "husky",
+    "surface:check": "node tools/surface-sync.mjs --check",
+    "surface:write": "node tools/surface-sync.mjs --write"
   },
   "dependencies": {
     "@stallforge/contracts": "file:../contracts"
