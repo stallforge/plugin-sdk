@@ -28,16 +28,20 @@ add('load-and-refuse', 'an-sdk-range-the-host-does-not-support-is-refused', asyn
   assert.equal(result.code, 'sdk_range_not_supported');
 });
 
-add('load-and-refuse', 'a-forbidden-import-is-refused-by-name-and-leaves-nothing-behind', async ({ host, load, rejects }) => {
-  const source = `import fs from 'node:fs';\nexport default { async activate() {} };\nexport const handlers = {};\n`;
-  const result = await load({ name: 'c-fs', source });
-  assert.equal(result.state, 'refused');
-  assert.equal(result.code, 'precondition_failed');
-  const text = result.errors.join(' ');
-  assert.ok(text.includes('c-fs') && text.includes('node:fs'), text);
-  assert.notEqual(await host.state('c-fs'), 'active');
-  await rejects(host.callHandler('c-fs', 'x'), 'unknown_plugin');
-});
+add(
+  'load-and-refuse',
+  'a-forbidden-import-is-refused-by-name-and-leaves-nothing-behind',
+  async ({ host, load, rejects }) => {
+    const source = `import fs from 'node:fs';\nexport default { async activate() {} };\nexport const handlers = {};\n`;
+    const result = await load({ name: 'c-fs', source });
+    assert.equal(result.state, 'refused');
+    assert.equal(result.code, 'precondition_failed');
+    const text = result.errors.join(' ');
+    assert.ok(text.includes('c-fs') && text.includes('node:fs'), text);
+    assert.notEqual(await host.state('c-fs'), 'active');
+    await rejects(host.callHandler('c-fs', 'x'), 'unknown_plugin');
+  },
+);
 
 add('load-and-refuse', 'a-dynamic-import-with-a-variable-is-refused', async ({ load }) => {
   const source = `const target = 'x';\nexport default { async activate() { await import(target); } };\nexport const handlers = {};\n`;
@@ -110,7 +114,12 @@ add('capabilities', 'a-secret-setting-is-never-readable-by-the-plugin', async ({
     { key: 'api_key', type: 'secret', label: 'Key' },
     { key: 'mode', type: 'string', label: 'Mode', default: 'a' },
   ];
-  await up(spec('c-secret', 'async read(input, ctx) { return ctx.sdk.settings.get(input.key); }', { capabilities: ['settings:read'], settings }));
+  await up(
+    spec('c-secret', 'async read(input, ctx) { return ctx.sdk.settings.get(input.key); }', {
+      capabilities: ['settings:read'],
+      settings,
+    }),
+  );
   await host.setSecret('c-secret', 'api_key', 'value-from-the-test');
   await rejects(host.callHandler('c-secret', 'read', { key: 'api_key' }), 'secret_not_readable');
   assert.equal(await host.callHandler('c-secret', 'read', { key: 'mode' }), 'a');
@@ -119,14 +128,21 @@ add('capabilities', 'a-secret-setting-is-never-readable-by-the-plugin', async ({
 });
 
 add('plain-data', 'a-result-that-is-not-plain-data-is-rejected', async ({ host, up, rejects }) => {
-  await up(spec('c-plain', `async date() { return new Date(); },\nasync fn() { return () => 1; },\nasync ok() { return { a: [1, 'b', null] }; }`));
+  await up(
+    spec(
+      'c-plain',
+      `async date() { return new Date(); },\nasync fn() { return () => 1; },\nasync ok() { return { a: [1, 'b', null] }; }`,
+    ),
+  );
   await rejects(host.callHandler('c-plain', 'date'), 'not_plain');
   await rejects(host.callHandler('c-plain', 'fn'), 'not_plain');
   assert.deepEqual(await host.callHandler('c-plain', 'ok'), { a: [1, 'b', null] });
 });
 
 add('plain-data', 'input-and-result-are-copies', async ({ host, up }) => {
-  await up(spec('c-copy', 'async bump(input) { input.n = 99; kept.n += 1; return kept; }', {}, 'const kept = { n: 0 };'));
+  await up(
+    spec('c-copy', 'async bump(input) { input.n = 99; kept.n += 1; return kept; }', {}, 'const kept = { n: 0 };'),
+  );
   const input = { n: 1 };
   const first = await host.callHandler('c-copy', 'bump', input);
   assert.deepEqual(input, { n: 1 });
@@ -145,13 +161,21 @@ add('lifecycle', 'dispose-is-awaited-before-unload-returns', async ({ host, up, 
   delete globalThis.__conformanceDispose;
 });
 
-add('lifecycle', 'a-dispose-that-never-finishes-is-cut-off-with-dispose_timeout', async ({ host, up }) => {
-  const source = `export default { async activate() {}, async dispose() { await new Promise(() => {}); } };\nexport const handlers = {};\n`;
-  await up({ name: 'c-hang', source });
-  const result = await host.unload('c-hang');
-  assert.ok(result.errors.some((text) => text.includes('dispose_timeout')), result.errors.join('; '));
-  assert.notEqual(await host.state('c-hang'), 'active');
-}, LIMITS);
+add(
+  'lifecycle',
+  'a-dispose-that-never-finishes-is-cut-off-with-dispose_timeout',
+  async ({ host, up }) => {
+    const source = `export default { async activate() {}, async dispose() { await new Promise(() => {}); } };\nexport const handlers = {};\n`;
+    await up({ name: 'c-hang', source });
+    const result = await host.unload('c-hang');
+    assert.ok(
+      result.errors.some((text) => text.includes('dispose_timeout')),
+      result.errors.join('; '),
+    );
+    assert.notEqual(await host.state('c-hang'), 'active');
+  },
+  LIMITS,
+);
 
 add('lifecycle', 'every-load-gets-a-fresh-module', async ({ host }) => {
   const dir = write(spec('c-fresh', 'async count() { n += 1; return { n }; }', {}, 'let n = 0;'));

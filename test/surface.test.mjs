@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
+import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
@@ -15,10 +16,22 @@ test('entries are unique and each has a kind, a signature and a stability', () =
   const ids = SDK_SURFACE.map((item) => item.id);
   assert.equal(new Set(ids).size, ids.length);
   for (const item of SDK_SURFACE) {
-    assert.ok(['method', 'module', 'export'].includes(item.kind), item.id);
+    assert.ok(['method', 'module', 'export', 'subpath'].includes(item.kind), item.id);
     assert.ok(item.signature.length > 5, item.id);
     assert.ok(['stable', 'experimental'].includes(item.stability), item.id);
   }
+});
+
+test('every subpath export has an entry and no entry names a subpath that does not exist', () => {
+  const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+  const exported = Object.keys(pkg.exports)
+    .filter((key) => key !== '.' && key !== './package.json')
+    .map((key) => key.slice(2))
+    .sort();
+  const listed = SDK_SURFACE.filter((item) => item.kind === 'subpath')
+    .map((item) => item.id.slice('sdk:subpath.'.length))
+    .sort();
+  assert.deepEqual(listed, exported);
 });
 
 test('every facade method has a stable entry and no entry names a method that does not exist', () => {

@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { CONFORMANCE_GROUPS, createTestkitAdapter, runHostConformance } from '../src/conformance/index.mjs';
 
-const failures = (report) => report.results.filter((item) => item.status === 'fail').map((item) => `${item.group}/${item.id}: ${item.message}`);
+const failures = (report) =>
+  report.results.filter((item) => item.status === 'fail').map((item) => `${item.group}/${item.id}: ${item.message}`);
 
 test('the guard group passes on the testkit host (first tracer path: adapter, runner, guard)', async () => {
   const report = await runHostConformance(createTestkitAdapter(), { only: ['guard'] });
@@ -16,7 +17,11 @@ test('the whole suite passes on the testkit host, every group has cases, and not
   assert.deepEqual(failures(report), []);
   assert.equal(report.ok, true);
   assert.ok(report.results.length >= 35, `only ${report.results.length} cases`);
-  for (const group of CONFORMANCE_GROUPS) assert.ok(report.results.some((item) => item.group === group), `no case in ${group}`);
+  for (const group of CONFORMANCE_GROUPS)
+    assert.ok(
+      report.results.some((item) => item.group === group),
+      `no case in ${group}`,
+    );
   assert.ok(report.results.every((item) => item.status === 'pass'));
 });
 
@@ -27,7 +32,10 @@ const wrap = (change) => {
 };
 
 test('negative control: a host whose handler errors never reach the caller fails the capability and guard groups', async () => {
-  const swallowing = wrap((host) => ({ ...host, callHandler: async (...args) => host.callHandler(...args).catch(() => null) }));
+  const swallowing = wrap((host) => ({
+    ...host,
+    callHandler: async (...args) => host.callHandler(...args).catch(() => null),
+  }));
   const report = await runHostConformance(swallowing, { only: ['capabilities', 'guard'] });
   assert.equal(report.ok, false);
   assert.ok(report.results.some((item) => item.group === 'guard' && item.status === 'fail'));
@@ -35,7 +43,10 @@ test('negative control: a host whose handler errors never reach the caller fails
 });
 
 test('negative control: a host that activates every plugin fails the load-and-refuse group', async () => {
-  const lenient = wrap((host) => ({ ...host, load: async (dir) => ({ ...(await host.load(dir)), state: 'active', code: null, errors: [] }) }));
+  const lenient = wrap((host) => ({
+    ...host,
+    load: async (dir) => ({ ...(await host.load(dir)), state: 'active', code: null, errors: [] }),
+  }));
   const report = await runHostConformance(lenient, { only: ['load-and-refuse'] });
   assert.equal(report.ok, false);
 });
@@ -50,7 +61,10 @@ test('a skipped group needs a stated reason, an unknown group is refused, and a 
   const adapter = createTestkitAdapter();
   await assert.rejects(() => runHostConformance(adapter, { skip: { guard: '' } }), TypeError);
   await assert.rejects(() => runHostConformance(adapter, { skip: { nope: 'because it is not there' } }), TypeError);
-  const report = await runHostConformance(adapter, { only: ['guard', 'slots'], skip: { guard: 'the kernel has its own guard run' } });
+  const report = await runHostConformance(adapter, {
+    only: ['guard', 'slots'],
+    skip: { guard: 'the kernel has its own guard run' },
+  });
   assert.ok(report.results.filter((item) => item.group === 'guard').every((item) => item.status === 'skipped'));
   assert.ok(report.results.filter((item) => item.group === 'slots').every((item) => item.status === 'pass'));
   assert.equal(report.ok, true);
