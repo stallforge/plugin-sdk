@@ -98,7 +98,7 @@ async function withPlugin(dir, afterLoad, body) {
 
 // One shape case: its steps run in order against one loaded plugin.
 
-async function runShapeCase(kase, compiled, { fixture, loaded }) {
+async function runShapeCase(kase, compiled, { fixture, loaded }, inputDefaults) {
   const id = `case:${kase.id}`;
   const outputs = {};
   for (const [index, step] of kase.steps.entries()) {
@@ -116,7 +116,10 @@ async function runShapeCase(kase, compiled, { fixture, loaded }) {
     let output;
     let rejected = null;
     try {
-      output = await fixture.host.callHandler(loaded.plugin.name, step.handler, input);
+      // The defaults are merged after the shape check, so a case input is still checked as written, and a key the
+      // case sets is never replaced.
+      const sent = inputDefaults ? { ...inputDefaults, ...input } : input;
+      output = await fixture.host.callHandler(loaded.plugin.name, step.handler, sent);
     } catch (error) {
       rejected = error;
     }
@@ -145,6 +148,17 @@ async function runShapeCase(kase, compiled, { fixture, loaded }) {
     if (step.as !== undefined) outputs[step.as] = output;
   }
   return pass(id);
+}
+
+// inputDefaults is a test-harness option: an object merged under each case input (for example a connection
+// descriptor the plugin needs on every call). Anything else is a mistake in the test.
+function checkInputDefaults(inputDefaults) {
+  if (inputDefaults === undefined) return;
+  const plain =
+    inputDefaults !== null &&
+    typeof inputDefaults === 'object' &&
+    Object.getPrototypeOf(inputDefaults) === Object.prototype;
+  if (!plain) throw new TypeError('inputDefaults must be a plain object');
 }
 
 // The handler shape and the cases, against a plugin folder. Every case starts from a fresh load.
@@ -214,7 +228,8 @@ export async function runHostCases(suite) {
 }
 
 // The handler shape and the example cases, against a plugin folder.
-export async function runPluginCases(suite, dir, { afterLoad } = {}) {
+export async function runPluginCases(suite, dir, { afterLoad, inputDefaults } = {}) {
+  checkInputDefaults(inputDefaults);
   if (suite.handlers === null || !suite.shape) {
     return [
       { id: 'shape', status: 'not_run', message: 'shape pending: the handler shape for this slot is not written yet' },
@@ -243,7 +258,7 @@ export async function runPluginCases(suite, dir, { afterLoad } = {}) {
   const compiled = compileShape(suite.shape);
   for (const kase of suite.cases) {
     try {
-      results.push(await withPlugin(dir, afterLoad, (context) => runShapeCase(kase, compiled, context)));
+      results.push(await withPlugin(dir, afterLoad, (context) => runShapeCase(kase, compiled, context, inputDefaults)));
     } catch (error) {
       results.push(fail(`case:${kase.id}`, error.message));
     }
