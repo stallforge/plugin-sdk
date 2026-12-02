@@ -50,7 +50,7 @@ const rejected = {
   },
   notANumber: Number.NaN,
   infinity: Number.POSITIVE_INFINITY,
-  sparseArray: [1, , 2],
+  sparseArray: Object.assign(Array(3), { 0: 1, 2: 2 }),
   protoKey: JSON.parse('{"__proto__": {"polluted": true}}'),
   tooDeep: top,
   symbolKey: { [Symbol('k')]: 1 },
@@ -66,7 +66,7 @@ for (const [name, value] of Object.entries(rejected)) {
   test(`assertPlain rejects ${name}`, () => {
     assert.throws(
       () => assertPlain(value),
-      (error) => error.code === 'not_plain' && typeof error.details.path === 'string'
+      (error) => error.code === 'not_plain' && typeof error.details.path === 'string',
     );
   });
 }
@@ -74,6 +74,6 @@ for (const [name, value] of Object.entries(rejected)) {
 test('the error names the path of the bad value', () => {
   assert.throws(
     () => assertPlain({ a: [1, { b: () => 1 }] }),
-    (error) => error.details.path === '$.a[1].b'
+    (error) => error.details.path === '$.a[1].b',
   );
 });

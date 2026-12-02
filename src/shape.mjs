@@ -23,7 +23,11 @@ export function findShapeProblem(value, path = '$') {
     if (MONEY_NAME.test(key) && typeof item === 'number') {
       return problem(here, 'money_not_string', 'money must be a string of integer minor units, not a number');
     }
-    if (DATE_NAME.test(key) && item !== null && (typeof item !== 'string' || !ISO_DATE.test(item) || Number.isNaN(Date.parse(item)))) {
+    if (
+      DATE_NAME.test(key) &&
+      item !== null &&
+      (typeof item !== 'string' || !ISO_DATE.test(item) || Number.isNaN(Date.parse(item)))
+    ) {
       return problem(here, 'date_not_iso', 'a date must be an ISO 8601 string or null');
     }
     const found = findShapeProblem(item, here);

@@ -2,7 +2,7 @@
 // same invoke interface. It is also the reference for the rules the specs state.
 import crypto from 'node:crypto';
 import errorCodes from '#contracts/error-codes.json' with { type: 'json' };
-import { DataError, createReferenceStore } from '#contracts/src/data-api/reference-store.mjs';
+import { createReferenceStore, DataError } from '#contracts/src/data-api/reference-store.mjs';
 import { METHODS } from './facade.mjs';
 import { assertPlain } from './plain.mjs';
 import { findShapeProblem } from './shape.mjs';
@@ -74,7 +74,11 @@ function normalizeError(error) {
   if (typeof error?.code === 'string' && CODE_SET.has(error.code)) {
     return { code: error.code, message, details: plainOrNull(error.details) };
   }
-  return { code: 'handler_failed', message, details: { plugin_code: typeof error?.code === 'string' ? error.code : null } };
+  return {
+    code: 'handler_failed',
+    message,
+    details: { plugin_code: typeof error?.code === 'string' ? error.code : null },
+  };
 }
 
 function isPrivateHost(host) {
@@ -94,12 +98,14 @@ function bytesOf(input) {
   if (!input || typeof input !== 'object') throw bad('input must be an object', 'bad_shape');
   const text = input.data_text;
   const base64 = input.data_base64;
-  if ((text === undefined) === (base64 === undefined)) throw bad('give exactly one of data_text and data_base64', 'bad_shape');
+  if ((text === undefined) === (base64 === undefined))
+    throw bad('give exactly one of data_text and data_base64', 'bad_shape');
   if (text !== undefined) {
     if (typeof text !== 'string') throw bad('data_text must be a string', 'bad_shape');
     return Buffer.from(text, 'utf8');
   }
-  if (typeof base64 !== 'string' || !/^[A-Za-z0-9+/]*={0,2}$/.test(base64)) throw bad('data_base64 is not base64', 'bad_shape');
+  if (typeof base64 !== 'string' || !/^[A-Za-z0-9+/]*={0,2}$/.test(base64))
+    throw bad('data_base64 is not base64', 'bad_shape');
   return Buffer.from(base64, 'base64');
 }
 
@@ -141,7 +147,7 @@ export function createHost({
 
   function secretValue(plugin, key) {
     const declared = settingOf(plugin, key);
-    if (!declared || declared.type !== 'secret') throw new HostError('unknown_setting', `${key} is not a declared secret setting`);
+    if (declared?.type !== 'secret') throw new HostError('unknown_setting', `${key} is not a declared secret setting`);
     const value = secrets.get(plugin)?.[key];
     if (value === undefined) throw new HostError('secret_not_set', `the secret setting ${key} has no value`);
     return value;
@@ -171,7 +177,11 @@ export function createHost({
         await runHandler(sub.plugin, sub.handler, payload);
         delivered += 1;
       } catch (error) {
-        logs.push({ plugin: sub.plugin, message: 'handler_failed', fields: { handler: sub.handler, code: error.code } });
+        logs.push({
+          plugin: sub.plugin,
+          message: 'handler_failed',
+          fields: { handler: sub.handler, code: error.code },
+        });
       }
     }
     return { delivered };
@@ -190,17 +200,24 @@ export function createHost({
     } catch {
       throw bad('url is not valid', 'bad_url');
     }
-    if (target.protocol !== 'https:' && !(allowLoopback && target.protocol === 'http:')) throw bad('only https urls are allowed', 'bad_url');
+    if (target.protocol !== 'https:' && !(allowLoopback && target.protocol === 'http:'))
+      throw bad('only https urls are allowed', 'bad_url');
     const domains = entry(plugin).manifest.network?.domains ?? [];
     if (!domains.includes(target.hostname)) {
-      throw new HostError('network_domain_denied', `domain ${target.hostname} is not declared`, { domain: target.hostname });
+      throw new HostError('network_domain_denied', `domain ${target.hostname} is not declared`, {
+        domain: target.hostname,
+      });
     }
     if (!allowLoopback && isPrivateHost(target.hostname)) {
-      throw new HostError('network_address_denied', `address ${target.hostname} is private`, { domain: target.hostname });
+      throw new HostError('network_address_denied', `address ${target.hostname} is private`, {
+        domain: target.hostname,
+      });
     }
     const timeoutMs = init.timeout_ms ?? 10_000;
-    if (!Number.isInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > 30_000) throw bad('timeout_ms must be 1 to 30000', 'bad_timeout');
-    if (init.response !== undefined && init.response !== 'text' && init.response !== 'json') throw bad('response must be text or json', 'bad_response');
+    if (!Number.isInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > 30_000)
+      throw bad('timeout_ms must be 1 to 30000', 'bad_timeout');
+    if (init.response !== undefined && init.response !== 'text' && init.response !== 'json')
+      throw bad('response must be text or json', 'bad_response');
     const method = init.method ?? 'GET';
     if (!['GET', 'POST', 'PUT', 'PATCH', 'DELETE'].includes(method)) throw bad('method is not allowed', 'bad_method');
     const headers = {};
@@ -223,15 +240,25 @@ export function createHost({
     let response;
     let bodyBytes;
     try {
-      response = await fetchImpl(target, { method, headers, body, redirect: 'manual', signal: AbortSignal.timeout(timeoutMs) });
+      response = await fetchImpl(target, {
+        method,
+        headers,
+        body,
+        redirect: 'manual',
+        signal: AbortSignal.timeout(timeoutMs),
+      });
       bodyBytes = await readLimited(response, MAX_BODY_BYTES);
     } catch (error) {
       if (error instanceof HostError) throw error;
-      if (error?.name === 'TimeoutError' || error?.name === 'AbortError') throw new HostError('network_timeout', `no answer within ${timeoutMs} ms`);
+      if (error?.name === 'TimeoutError' || error?.name === 'AbortError')
+        throw new HostError('network_timeout', `no answer within ${timeoutMs} ms`);
       throw new HostError('network_failed', 'the outbound call failed');
     }
     const redact = (text) =>
-      Object.values(secrets.get(plugin) ?? {}).reduce((acc, secret) => (secret ? acc.split(secret).join('[redacted]') : acc), text);
+      Object.values(secrets.get(plugin) ?? {}).reduce(
+        (acc, secret) => (secret ? acc.split(secret).join('[redacted]') : acc),
+        text,
+      );
     const outHeaders = {};
     response.headers.forEach((value, key) => {
       outHeaders[key.toLowerCase()] = redact(value);
@@ -248,10 +275,14 @@ export function createHost({
       const found = findShapeProblem(parsed);
       if (found) {
         // A provider that sends money as a number is read with response "text" and converted by the plugin.
-        throw new HostError('bad_response_json', `${found.message}; read this answer with response "text" and convert it yourself`, {
-          reason: found.reason,
-          path: found.path,
-        });
+        throw new HostError(
+          'bad_response_json',
+          `${found.message}; read this answer with response "text" and convert it yourself`,
+          {
+            reason: found.reason,
+            path: found.path,
+          },
+        );
       }
       result.json = parsed;
     }
@@ -263,13 +294,18 @@ export function createHost({
     const [input] = args;
     if (method === 'hmac') {
       if (typeof input?.secret !== 'string') throw bad('secret must name a secret setting', 'bad_shape');
-      if (input.encoding !== undefined && input.encoding !== 'hex' && input.encoding !== 'base64') throw bad('encoding must be hex or base64', 'bad_shape');
+      if (input.encoding !== undefined && input.encoding !== 'hex' && input.encoding !== 'base64')
+        throw bad('encoding must be hex or base64', 'bad_shape');
       const key = secretValue(plugin, input.secret);
-      return crypto.createHmac('sha256', key).update(bytesOf(input)).digest(input.encoding ?? 'hex');
+      return crypto
+        .createHmac('sha256', key)
+        .update(bytesOf(input))
+        .digest(input.encoding ?? 'hex');
     }
     if (method === 'sha256') return crypto.createHash('sha256').update(bytesOf(input)).digest('hex');
     if (method === 'random_bytes') {
-      if (!Number.isInteger(input?.length) || input.length < 1 || input.length > 1024) throw bad('length must be 1 to 1024', 'bad_shape');
+      if (!Number.isInteger(input?.length) || input.length < 1 || input.length > 1024)
+        throw bad('length must be 1 to 1024', 'bad_shape');
       return crypto.randomBytes(input.length).toString('base64');
     }
     if (typeof input?.a !== 'string' || typeof input?.b !== 'string') throw bad('a and b must be strings', 'bad_shape');
@@ -291,7 +327,10 @@ export function createHost({
       for (const claim of wanted) {
         const holder = claims.get(`${claim.slot}|${claim.scope_value ?? '*'}`);
         if (holder && holder !== manifest.name) {
-          throw new HostError('slot_conflict', `slot ${claim.slot} is already active with plugin ${holder}`, { slot: claim.slot, active_plugin: holder });
+          throw new HostError('slot_conflict', `slot ${claim.slot} is already active with plugin ${holder}`, {
+            slot: claim.slot,
+            active_plugin: holder,
+          });
         }
       }
       for (const claim of wanted) claims.set(`${claim.slot}|${claim.scope_value ?? '*'}`, manifest.name);
@@ -301,7 +340,13 @@ export function createHost({
       store.declare(manifest.name, manifest.tables ?? []);
       for (const job of manifest.jobs ?? []) {
         const schedule = job.cron ? { cron: job.cron } : { every_ms: job.every_ms };
-        jobs.set(`${manifest.name}|${job.id}`, { plugin: manifest.name, id: job.id, handler: job.handler, schedule, cancelled: false });
+        jobs.set(`${manifest.name}|${job.id}`, {
+          plugin: manifest.name,
+          id: job.id,
+          handler: job.handler,
+          schedule,
+          cancelled: false,
+        });
       }
       loads += 1;
     },
@@ -316,15 +361,15 @@ export function createHost({
     },
     setSetting(plugin, key, value) {
       const declared = settingOf(plugin, key);
-      if (!declared || declared.type === 'secret') throw new HostError('unknown_setting', `${key} is not a declared plain setting`);
-      const ok =
-        declared.type === 'enum' ? declared.values.includes(value) : typeof value === declared.type;
+      if (!declared || declared.type === 'secret')
+        throw new HostError('unknown_setting', `${key} is not a declared plain setting`);
+      const ok = declared.type === 'enum' ? declared.values.includes(value) : typeof value === declared.type;
       if (!ok) throw bad(`value does not match the setting type ${declared.type}`, 'bad_setting_value');
       settings.set(plugin, { ...(settings.get(plugin) ?? {}), [key]: value });
     },
     setSecret(plugin, key, value) {
       const declared = settingOf(plugin, key);
-      if (!declared || declared.type !== 'secret' || typeof value !== 'string' || value === '') {
+      if (declared?.type !== 'secret' || typeof value !== 'string' || value === '') {
         throw new HostError('unknown_setting', `${key} is not a declared secret setting`);
       }
       secrets.set(plugin, { ...(secrets.get(plugin) ?? {}), [key]: value });
@@ -357,18 +402,27 @@ export function createHost({
         body_base64: bytes.toString('base64'),
       });
       const good =
-        result && typeof result === 'object' && Number.isInteger(result.status) && result.status >= 100 && result.status <= 599 && typeof result.body_text === 'string';
+        result &&
+        typeof result === 'object' &&
+        Number.isInteger(result.status) &&
+        result.status >= 100 &&
+        result.status <= 599 &&
+        typeof result.body_text === 'string';
       if (!good) throw new HostError('bad_webhook_response', 'a webhook handler must return a status and a body_text');
       return { status: result.status, body_text: result.body_text };
     },
     async invoke(plugin, qualified, args) {
       const target = entry(plugin);
       // Own property only: a plain lookup would find constructor and __proto__ on the object prototype.
-      if (typeof qualified !== 'string' || !Object.hasOwn(METHODS, qualified)) throw new HostError('unknown_method', `method ${String(qualified)} does not exist`);
+      if (typeof qualified !== 'string' || !Object.hasOwn(METHODS, qualified))
+        throw new HostError('unknown_method', `method ${String(qualified)} does not exist`);
       const needed = METHODS[qualified];
       if (!(target.manifest.capabilities ?? []).includes(needed)) {
         host.recordDenial({ plugin, capability: needed, method: qualified });
-        throw new HostError('capability_denied', `the manifest does not declare ${needed}`, { capability: needed, method: qualified });
+        throw new HostError('capability_denied', `the manifest does not declare ${needed}`, {
+          capability: needed,
+          method: qualified,
+        });
       }
       const [area, method] = qualified.split('.');
       switch (area) {
@@ -383,7 +437,8 @@ export function createHost({
         case 'settings': {
           const declared = settingOf(plugin, args[0]);
           if (!declared) throw new HostError('unknown_setting', `${String(args[0])} is not a declared setting`);
-          if (declared.type === 'secret') throw new HostError('secret_not_readable', `${declared.key} is a secret setting and cannot be read`);
+          if (declared.type === 'secret')
+            throw new HostError('secret_not_readable', `${declared.key} is a secret setting and cannot be read`);
           const stored = settings.get(plugin)?.[declared.key];
           return stored !== undefined ? stored : (declared.default ?? null);
         }
@@ -392,13 +447,16 @@ export function createHost({
           if (typeof name !== 'string' || !EVENT_RE.test(name)) throw bad('event name is not valid', 'bad_event');
           const events = target.manifest.events ?? {};
           if (method === 'emit') {
-            if (!(events.emits ?? []).includes(name)) throw new HostError('event_not_declared', `event ${name} is not in events.emits`, { event: name });
+            if (!(events.emits ?? []).includes(name))
+              throw new HostError('event_not_declared', `event ${name} is not in events.emits`, { event: name });
             checkShape(second ?? null);
             return dispatch(plugin, name, second ?? null);
           }
-          if (!(events.subscribes ?? []).includes(name)) throw new HostError('event_not_declared', `event ${name} is not in events.subscribes`, { event: name });
+          if (!(events.subscribes ?? []).includes(name))
+            throw new HostError('event_not_declared', `event ${name} is not in events.subscribes`, { event: name });
           requireHandler(plugin, second);
-          if (!subs.some((s) => s.plugin === plugin && s.event === name && s.handler === second)) subs.push({ plugin, event: name, handler: second });
+          if (!subs.some((s) => s.plugin === plugin && s.event === name && s.handler === second))
+            subs.push({ plugin, event: name, handler: second });
           return null;
         }
         case 'jobs': {
@@ -409,9 +467,17 @@ export function createHost({
             return null;
           }
           const schedule = args[1];
-          const cronOk = typeof schedule?.cron === 'string' && /^[^ ]+( [^ ]+){4}$/.test(schedule.cron) && Object.keys(schedule).length === 1;
-          const everyOk = Number.isInteger(schedule?.every_ms) && schedule.every_ms >= 1000 && schedule.every_ms <= 86_400_000 && Object.keys(schedule).length === 1;
-          if (!cronOk && !everyOk) throw bad('schedule must be { cron } or { every_ms } with every_ms 1000 to 86400000', 'bad_schedule');
+          const cronOk =
+            typeof schedule?.cron === 'string' &&
+            /^[^ ]+( [^ ]+){4}$/.test(schedule.cron) &&
+            Object.keys(schedule).length === 1;
+          const everyOk =
+            Number.isInteger(schedule?.every_ms) &&
+            schedule.every_ms >= 1000 &&
+            schedule.every_ms <= 86_400_000 &&
+            Object.keys(schedule).length === 1;
+          if (!cronOk && !everyOk)
+            throw bad('schedule must be { cron } or { every_ms } with every_ms 1000 to 86400000', 'bad_schedule');
           job.schedule = copy(schedule);
           job.cancelled = false;
           return null;
@@ -422,16 +488,22 @@ export function createHost({
           return cryptoCall(plugin, method, args);
         case 'audit': {
           const [input] = args;
-          if (!input || typeof input.action !== 'string' || !ACTION_RE.test(input.action)) throw bad('action is not valid', 'bad_action');
+          if (!input || typeof input.action !== 'string' || !ACTION_RE.test(input.action))
+            throw bad('action is not valid', 'bad_action');
           checkShape(input);
-          record(plugin, 'plugin', input.action, 'ok', { target: input.target ?? null, details: input.details ?? null });
+          record(plugin, 'plugin', input.action, 'ok', {
+            target: input.target ?? null,
+            details: input.details ?? null,
+          });
           return { recorded: true };
         }
         default: {
           const [key, options = {}] = args;
           if (typeof key !== 'string') throw bad('key must be a string', 'bad_key');
           const text = translations.get(`${plugin}|${options.locale ?? 'en'}`)?.[key] ?? key;
-          return text.replace(/\{([a-z_]+)\}/g, (whole, name) => (options.vars?.[name] === undefined ? whole : String(options.vars[name])));
+          return text.replace(/\{([a-z_]+)\}/g, (whole, name) =>
+            options.vars?.[name] === undefined ? whole : String(options.vars[name]),
+          );
         }
       }
     },

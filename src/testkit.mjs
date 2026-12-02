@@ -50,7 +50,7 @@ export function trackTimers() {
         return fn(...args);
       },
       ms,
-      ...rest
+      ...rest,
     );
     live.add(handle);
     return handle;
@@ -93,5 +93,6 @@ export async function withTimerCheck(fn) {
   } finally {
     leftover = tracker.finish();
   }
-  if (leftover > 0) throw new Error(`the plugin left ${leftover} raw timer(s) running; use the jobs declared in the manifest`);
+  if (leftover > 0)
+    throw new Error(`the plugin left ${leftover} raw timer(s) running; use the jobs declared in the manifest`);
 }

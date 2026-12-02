@@ -40,7 +40,8 @@ export function assertPlain(value, path = '$', ancestors = new Set(), depth = 0)
     if (proto !== Object.prototype && proto !== null) {
       throw new PlainDataError(path, `${describe(value)} is not a plain object`);
     }
-    if (Object.getOwnPropertySymbols(value).length > 0) throw new PlainDataError(path, 'symbol keys are not plain data');
+    if (Object.getOwnPropertySymbols(value).length > 0)
+      throw new PlainDataError(path, 'symbol keys are not plain data');
     for (const key of Object.keys(value)) {
       if (key === '__proto__') throw new PlainDataError(`${path}.${key}`, 'the key __proto__ is not allowed');
       const descriptor = Object.getOwnPropertyDescriptor(value, key);

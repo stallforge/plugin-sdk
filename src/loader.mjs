@@ -34,7 +34,8 @@ export async function loadPlugin({ dir, host, transport = createLoopbackTranspor
   const check = validateManifestText(text);
   if (!check.ok) return refused(check.errors);
   const manifest = check.manifest;
-  if (!sdkSatisfies(manifest.sdk, SDK_VERSION)) return refused([explainRange(manifest.sdk, SDK_VERSION)], 'sdk_range_not_supported');
+  if (!sdkSatisfies(manifest.sdk, SDK_VERSION))
+    return refused([explainRange(manifest.sdk, SDK_VERSION)], 'sdk_range_not_supported');
   if (host.isAttached(manifest.name)) return refused([`plugin ${manifest.name} is already loaded`], 'conflict');
   try {
     host.claimSlots(manifest);
@@ -77,7 +78,11 @@ export async function loadPlugin({ dir, host, transport = createLoopbackTranspor
     }
   }
 
-  const sdk = buildFacade({ manifest, transport, onDenied: (denial) => host.recordDenial({ plugin: manifest.name, ...denial }) });
+  const sdk = buildFacade({
+    manifest,
+    transport,
+    onDenied: (denial) => host.recordDenial({ plugin: manifest.name, ...denial }),
+  });
   const ctx = Object.freeze({ sdk, plugin: Object.freeze({ name: manifest.name, version: manifest.version }) });
   host.attachPlugin({ manifest, handlers, ctx });
   if (mod) {
@@ -98,14 +103,19 @@ export async function unloadPlugin(loaded, host, { timeoutMs = DISPOSE_TIMEOUT_M
   if (typeof mod?.default?.dispose === 'function') {
     let timer;
     const timeout = new Promise((_, reject) => {
-      timer = setTimeout(() => reject(Object.assign(new Error('dispose did not finish in time'), { code: 'dispose_timeout' })), timeoutMs);
+      timer = setTimeout(
+        () => reject(Object.assign(new Error('dispose did not finish in time'), { code: 'dispose_timeout' })),
+        timeoutMs,
+      );
     });
     const disposing = Promise.resolve().then(() => mod.default.dispose());
     disposing.catch(() => {});
     try {
       await Promise.race([disposing, timeout]);
     } catch (error) {
-      errors.push(error.code === 'dispose_timeout' ? 'dispose_timeout' : `dispose failed: ${error?.message ?? 'error'}`);
+      errors.push(
+        error.code === 'dispose_timeout' ? 'dispose_timeout' : `dispose failed: ${error?.message ?? 'error'}`,
+      );
     } finally {
       clearTimeout(timer);
     }

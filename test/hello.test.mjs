@@ -11,7 +11,10 @@ const dir = path.join(here, '../fixtures/hello');
 const contractsFixture = path.join(here, '../../contracts/fixtures/plugins/hello/plugin.json');
 
 test('the hello manifest equals the contracts fixture', () => {
-  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(dir, 'plugin.json'), 'utf8')), JSON.parse(fs.readFileSync(contractsFixture, 'utf8')));
+  assert.deepEqual(
+    JSON.parse(fs.readFileSync(path.join(dir, 'plugin.json'), 'utf8')),
+    JSON.parse(fs.readFileSync(contractsFixture, 'utf8')),
+  );
 });
 
 test('hello subscribes to ping and emits pong through the loopback transport', async () => {
@@ -29,6 +32,9 @@ test('hello subscribes to ping and emits pong through the loopback transport', a
 test('hello cannot use an area it did not declare', async () => {
   const fixture = createFixture();
   const loaded = await loadPlugin({ dir, ...fixture });
-  await assert.rejects(() => loaded.plugin.sdk.network.fetch('https://example.invalid'), (error) => error.code === 'capability_denied');
+  await assert.rejects(
+    () => loaded.plugin.sdk.network.fetch('https://example.invalid'),
+    (error) => error.code === 'capability_denied',
+  );
   assert.equal(fixture.host.audit.filter((row) => row.action === 'capability_denied').length, 1);
 });

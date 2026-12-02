@@ -1,4 +1,3 @@
-import type { PluginManifest } from '#contracts/types/manifest';
 import type {
   BatchInput,
   BatchResult,
@@ -13,6 +12,7 @@ import type {
   Row,
   UpdateInput,
 } from '#contracts/types/data-api';
+import type { PluginManifest } from '#contracts/types/manifest';
 
 export type { PlainError, PluginManifest };
 
