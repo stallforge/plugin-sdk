@@ -122,6 +122,25 @@ test('the exclusive claim is checked before any plugin code runs', async () => {
   assert.equal(globalThis.__lifecycleImported, false);
 });
 
+test('a forbidden import is refused before the exclusive slot claim', async () => {
+  const fixture = createFixture();
+  const first = await load(fixture, claim('pg-one', 'database', 'exclusive'));
+  assert.equal(first.state, 'active');
+  const second = await load(
+    fixture,
+    { ...claim('pg-two', 'database', 'exclusive'), entry: 'index.mjs' },
+    {
+      'index.mjs': "import fs from 'node:fs';\nexport default { async activate() {} };",
+    },
+  );
+  assert.equal(second.state, 'refused');
+  assert.equal(second.code, 'precondition_failed');
+  assert.ok(second.errors.some((message) => /pg-two|node:fs|forbidden/i.test(message)));
+  assert.equal((await unloadPlugin(first, fixture.host)).state, 'disposed');
+  const third = await load(fixture, claim('pg-two', 'database', 'exclusive'));
+  assert.equal(third.state, 'active', third.errors.join('; '));
+});
+
 test('multi and fan-out slots accept several plugins, and a scoped exclusive slot is per scope value', async () => {
   const fixture = createFixture();
   for (const [slot, mode] of [
