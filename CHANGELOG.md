@@ -4,6 +4,10 @@ Versions follow semantic versioning. Before 1.0 a minor version may break an int
 
 ## Unreleased
 
+### Changed
+
+- Route call-shape conformance: POST carries the body; GET without a body remains, because real HTTP stacks do not deliver a body on GET.
+
 ## 0.2.0
 
 Host contract, conformance suite, bundle scan and guard.
