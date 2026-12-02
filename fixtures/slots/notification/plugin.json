@@ -1,0 +1,11 @@
+{
+  "manifest_version": 0,
+  "name": "ref-notification",
+  "version": "0.2.0",
+  "license": "Apache-2.0",
+  "type": "notification",
+  "sdk": "^0.2.0",
+  "entry": "index.mjs",
+  "capabilities": [],
+  "slots": [{ "slot": "notification", "mode": "exclusive", "scope_value": "email" }]
+}
