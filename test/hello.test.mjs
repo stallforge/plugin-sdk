@@ -9,7 +9,8 @@ import { createFixture } from '../src/testkit.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const dir = path.join(here, '../fixtures/hello');
-const contractsFixture = path.join(here, '../../contracts/fixtures/plugins/hello/plugin.json');
+const contractsRoot = path.dirname(fileURLToPath(import.meta.resolve('@stallforge/contracts/package.json')));
+const contractsFixture = path.join(contractsRoot, 'fixtures/plugins/hello/plugin.json');
 
 test('the hello manifest equals the contracts fixture', () => {
   const local = JSON.parse(fs.readFileSync(path.join(dir, 'plugin.json'), 'utf8'));
