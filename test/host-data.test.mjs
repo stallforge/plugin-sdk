@@ -6,9 +6,9 @@ import { fileURLToPath } from 'node:url';
 import { loadPlugin } from '../src/loader.mjs';
 import { baseManifest, createFixture, makePluginDir } from '../src/testkit.mjs';
 
-const contracts = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../contracts');
+const contractsRoot = path.dirname(fileURLToPath(import.meta.resolve('@stallforge/contracts/package.json')));
 const tables = JSON.parse(
-  fs.readFileSync(path.join(contracts, 'fixtures/plugins/kitchen-sink/plugin.json'), 'utf8'),
+  fs.readFileSync(path.join(contractsRoot, 'fixtures/plugins/kitchen-sink/plugin.json'), 'utf8'),
 ).tables;
 const row = (n, extra = {}) => ({
   order_id: `o${n}`,
