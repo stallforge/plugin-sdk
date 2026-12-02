@@ -13,7 +13,7 @@ The adjust operation, the numbers area, suite input defaults and the database-dr
 - `sdk.data.adjust` (capability `data:own`): a guarded atomic change of one row, also usable inside `sdk.data.batch`.
 - `sdk.numbers.allocate` and `sdk.numbers.void` (capability `numbers:use`), and `createHost({ numberSeries })` on the fake host.
 - `scan(source, { profile: 'database-driver' })` and `loadPlugin({ scanProfile })`: an opt-in profile that additionally allows the built-ins in `DRIVER_NODE_BUILTINS` and `process.env`. Exports `SCAN_PROFILES` and `DRIVER_NODE_BUILTINS`. Everything else stays refused.
-- `runPluginCases` and `runSlotSuite` accept `inputDefaults`, merged under each case input after the shape check.
+- `runPluginCases` and `runSlotSuite` accept `inputDefaults`, merged under each case input after the shape check, and `scanProfile`, passed to the loader scan on every load.
 
 ### Changed
 

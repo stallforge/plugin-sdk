@@ -287,3 +287,29 @@ test('runSlotSuite hands inputDefaults to the plugin cases', async () => {
     [],
   );
 });
+
+test('scanProfile is passed to the loader for every load of the plugin cases', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'driver-suite-'));
+  fs.cpSync(referenceDir(root, 'database'), dir, { recursive: true });
+  const entry = path.join(dir, 'index.mjs');
+  fs.writeFileSync(
+    entry,
+    `import net from 'node:net';\nexport const usesNet = typeof net.isIP;\n${fs.readFileSync(entry, 'utf8')}`,
+  );
+  const options = {
+    inputDefaults: {
+      connection: { runtime_url: 'postgresql://app_runtime@db.invalid/shop', pooled: false, tls_mode: 'verify-full' },
+    },
+  };
+  const suite = defineSuite('database');
+  const refused = await runPluginCases(suite, dir, options);
+  assert.equal(refused[0].id, 'loads');
+  assert.equal(refused[0].status, 'fail');
+  assert.match(refused[0].message, /bundle scan/);
+  const accepted = await runPluginCases(suite, dir, { ...options, scanProfile: 'database-driver' });
+  assert.deepEqual(
+    accepted.filter((item) => item.status !== 'pass'),
+    [],
+  );
+  assert.ok(accepted.length > 10);
+});

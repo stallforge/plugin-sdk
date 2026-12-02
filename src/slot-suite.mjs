@@ -84,9 +84,9 @@ const paymentCases = [
   },
 ];
 
-async function withPlugin(dir, afterLoad, body) {
+async function withPlugin(dir, { afterLoad, scanProfile }, body) {
   const fixture = createFixture();
-  const loaded = await loadPlugin({ dir, ...fixture });
+  const loaded = await loadPlugin({ dir, ...fixture, scanProfile });
   if (loaded.state !== 'active') throw new Error(`the plugin did not load: ${loaded.errors.join('; ')}`);
   try {
     if (afterLoad) await afterLoad(loaded, fixture);
@@ -228,8 +228,9 @@ export async function runHostCases(suite) {
 }
 
 // The handler shape and the example cases, against a plugin folder.
-export async function runPluginCases(suite, dir, { afterLoad, inputDefaults } = {}) {
+export async function runPluginCases(suite, dir, { afterLoad, inputDefaults, scanProfile } = {}) {
   checkInputDefaults(inputDefaults);
+  const load = { afterLoad, scanProfile };
   if (suite.handlers === null || !suite.shape) {
     return [
       { id: 'shape', status: 'not_run', message: 'shape pending: the handler shape for this slot is not written yet' },
@@ -237,7 +238,7 @@ export async function runPluginCases(suite, dir, { afterLoad, inputDefaults } = 
   }
   const results = [];
   try {
-    await withPlugin(dir, afterLoad, async ({ loaded }) => {
+    await withPlugin(dir, load, async ({ loaded }) => {
       const claim = loaded.plugin.manifest.slots.find((item) => item.slot === suite.slot);
       results.push(
         claim && claim.mode === suite.mode
@@ -258,14 +259,14 @@ export async function runPluginCases(suite, dir, { afterLoad, inputDefaults } = 
   const compiled = compileShape(suite.shape);
   for (const kase of suite.cases) {
     try {
-      results.push(await withPlugin(dir, afterLoad, (context) => runShapeCase(kase, compiled, context, inputDefaults)));
+      results.push(await withPlugin(dir, load, (context) => runShapeCase(kase, compiled, context, inputDefaults)));
     } catch (error) {
       results.push(fail(`case:${kase.id}`, error.message));
     }
   }
   for (const item of suite.extraCases) {
     try {
-      await withPlugin(dir, afterLoad, (context) => item.run(context));
+      await withPlugin(dir, load, (context) => item.run(context));
       results.push(pass(item.id));
     } catch (error) {
       results.push(fail(item.id, error.message));
