@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "description": "SDK v0 for plugins, with a fake host and an always-serialize loopback transport",
   "license": "Apache-2.0",
-  "private": true,
+  "private": false,
   "type": "module",
   "engines": {
     "node": ">=24.15.0"
