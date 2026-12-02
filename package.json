@@ -1,6 +1,6 @@
 {
   "name": "@stallforge/plugin-sdk",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "SDK v0 for plugins, with a fake host and an always-serialize loopback transport",
   "license": "Apache-2.0",
   "private": false,
@@ -12,6 +12,22 @@
     ".": {
       "types": "./types/sdk.d.ts",
       "default": "./src/index.mjs"
+    },
+    "./host-contract": {
+      "types": "./types/host-contract.d.ts",
+      "default": "./src/host-contract.mjs"
+    },
+    "./conformance": {
+      "types": "./types/conformance.d.ts",
+      "default": "./src/conformance/index.mjs"
+    },
+    "./scan": {
+      "types": "./types/scan.d.ts",
+      "default": "./src/scan.mjs"
+    },
+    "./slot-suites": {
+      "types": "./types/slot-suites.d.ts",
+      "default": "./src/slot-suite.mjs"
     },
     "./testkit": "./src/testkit.mjs",
     "./package.json": "./package.json"
@@ -33,10 +49,12 @@
     "plan-ids:check": "node ../contracts/tools/no-plan-ids.mjs --root .",
     "prepare": "husky",
     "surface:check": "node tools/surface-sync.mjs --check",
-    "surface:write": "node tools/surface-sync.mjs --write"
+    "surface:write": "node tools/surface-sync.mjs --write",
+    "slot-suites:check": "node tools/gen-slot-suites.mjs --check",
+    "slot-suites:write": "node tools/gen-slot-suites.mjs"
   },
   "dependencies": {
-    "@stallforge/contracts": "file:../contracts"
+    "@stallforge/contracts": "0.2.0"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.9",
@@ -45,5 +63,9 @@
     "@types/node": "26.6.11",
     "husky": "9.1.7",
     "typescript": "7.0.2"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/stallforge/plugin-sdk"
   }
 }
