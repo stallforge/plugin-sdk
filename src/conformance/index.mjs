@@ -37,12 +37,18 @@ export async function runHostConformance(adapter, { skip = {}, only = null } = {
       continue;
     }
     let host;
+    const started = Date.now();
     try {
       host = assertInstance(await adapter.create({ limits: kase.limits ?? {} }));
       await kase.run(context(host));
-      results.push({ ...mark, status: 'pass', message: '' });
+      results.push({ ...mark, status: 'pass', message: '', ms: Date.now() - started });
     } catch (error) {
-      results.push({ ...mark, status: 'fail', message: error?.message ?? String(error) });
+      results.push({
+        ...mark,
+        status: 'fail',
+        message: error?.message ?? String(error),
+        ms: Date.now() - started,
+      });
     } finally {
       try {
         await host?.close();
