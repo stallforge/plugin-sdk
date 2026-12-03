@@ -51,7 +51,8 @@
     "surface:check": "node tools/surface-sync.mjs --check",
     "surface:write": "node tools/surface-sync.mjs --write",
     "slot-suites:check": "node tools/gen-slot-suites.mjs --check",
-    "slot-suites:write": "node tools/gen-slot-suites.mjs"
+    "slot-suites:write": "node tools/gen-slot-suites.mjs",
+    "cleanup:test": "node tools/cleanup-test.mjs"
   },
   "dependencies": {
     "@stallforge/contracts": "0.3.0"
