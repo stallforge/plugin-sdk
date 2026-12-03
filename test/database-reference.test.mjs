@@ -56,9 +56,9 @@ test('the reference database plugin exports the ten handlers of the shape in ord
   const module = await import(pathToFileURL(path.join(dir, 'index.mjs')).href);
   assert.deepEqual(Object.keys(module.handlers).sort(), [...names].sort());
   const manifest = JSON.parse(fs.readFileSync(path.join(dir, 'plugin.json'), 'utf8'));
-  assert.equal(manifest.sdk, '^0.3.0');
-  assert.equal(manifest.version, '0.3.0');
-  assert.ok(sdkSatisfies(manifest.sdk, '0.3.0'));
+  assert.equal(manifest.sdk, '^0.4.0');
+  assert.equal(manifest.version, '0.4.0');
+  assert.ok(sdkSatisfies(manifest.sdk, '0.4.0'));
 });
 
 test('the whole database suite passes with no connection and with a connection merged under each input', async () => {

@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "license": "Apache-2.0",
   "type": "payment",
-  "sdk": "^0.3.0",
+  "sdk": "^0.4.0",
   "entry": "index.mjs",
   "capabilities": ["data:own", "events:emit", "crypto:use"],
   "slots": [{ "slot": "payment", "mode": "multi" }],

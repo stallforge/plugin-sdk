@@ -4,6 +4,18 @@ Versions follow semantic versioning. Before 1.0 a minor version may break an int
 
 ## Unreleased
 
+## 0.4.0
+
+`onlyCases` on the host conformance runner.
+
+### Added
+
+- `runHostConformance(adapter, { onlyCases })`: a string matches case ids that contain it; an array matches exact ids or `group/id`. An unknown entry throws a TypeError. Combined with `only`, it narrows further; skipped groups still report skipped rows. The adapter `create` call now receives `group` and `id` beside `limits`.
+
+### Migration notes
+
+Hosts and adapters that call `runHostConformance` may pass `onlyCases` to run a subset of cases. Adapters that ignored extra `create` options keep working; those that key on `group` or `id` can use the new fields. Plugins must raise their sdk range to `^0.4.0` (0.x caret ranges do not span minors).
+
 ## 0.3.0
 
 The adjust operation, the numbers area, suite input defaults and the database-driver scan profile.
