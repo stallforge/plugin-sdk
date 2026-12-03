@@ -1,6 +1,6 @@
 {
   "name": "@stallforge/plugin-sdk",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "SDK v0 for plugins, with a fake host and an always-serialize loopback transport",
   "license": "Apache-2.0",
   "private": false,
@@ -54,7 +54,7 @@
     "slot-suites:write": "node tools/gen-slot-suites.mjs"
   },
   "dependencies": {
-    "@stallforge/contracts": "0.2.0"
+    "@stallforge/contracts": "0.3.0"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.9",

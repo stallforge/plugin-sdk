@@ -45,6 +45,7 @@ jobs:
       - run: npm run plan-ids:check
         working-directory: repos/plugin-sdk
       - run: npm run surface:check
+        working-directory: repos/plugin-sdk
       - run: npm run slot-suites:check
         working-directory: repos/plugin-sdk
       - run: npm test

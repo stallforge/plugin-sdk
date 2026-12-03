@@ -4,7 +4,7 @@
   "version": "0.2.0",
   "license": "Apache-2.0",
   "type": "telemetry-exporter",
-  "sdk": "^0.2.0",
+  "sdk": "^0.3.0",
   "entry": "index.mjs",
   "capabilities": [],
   "slots": [{ "slot": "telemetry-exporter", "mode": "fan-out" }]

@@ -16,6 +16,10 @@ export interface Suite {
 }
 export interface SuiteOptions {
   afterLoad?(loaded: unknown, fixture: unknown): void | Promise<void>;
+  // Merged under each case input after the shape check; a key the case sets is never replaced.
+  inputDefaults?: Record<string, unknown>;
+  // Passed to the loader scan for every load, for example 'database-driver' for the official driver bundle.
+  scanProfile?: string;
 }
 export declare function defineSuite(slot: string): Suite;
 export declare function runHostCases(suite: Suite): Promise<CaseResult[]>;
